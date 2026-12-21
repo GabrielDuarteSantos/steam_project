@@ -2,6 +2,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import {
+  BackgroundVideo,
+  type BackgroundVideoProps,
+} from "@/components/BackgroundVideo";
+import {
   getPlayerSummary,
   resolveSteamId,
   SteamError,
@@ -19,6 +23,11 @@ const STATUS_LABELS = [
   "Querendo trocar",
   "Querendo jogar",
 ];
+
+/** Vídeo do YouTube tocado de fundo em perfis específicos (SteamID64 -> vídeo). */
+const BACKGROUND_VIDEOS: Record<string, BackgroundVideoProps | undefined> = {
+  "76561198247322576": { videoId: "1Y6TSFtHK4g", revealAt: 8, restartAt: 97 },
+};
 
 // [id] no nome da pasta vira params.id: em /user/fulano, id é "fulano".
 export default function UserPage({ params }: PageProps<"/user/[id]">) {
@@ -64,7 +73,15 @@ async function Profile({ params }: Pick<PageProps<"/user/[id]">, "params">) {
     );
   }
 
-  return <PlayerCard player={result.player} />;
+  // Usa o steamid já resolvido, e não o da URL, para valer também para vanity.
+  const video = BACKGROUND_VIDEOS[result.player.steamid];
+
+  return (
+    <>
+      {video && <BackgroundVideo {...video} />}
+      <PlayerCard player={result.player} />
+    </>
+  );
 }
 
 function PlayerCard({ player }: { player: PlayerSummary }) {
